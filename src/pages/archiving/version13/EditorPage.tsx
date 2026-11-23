@@ -6,11 +6,13 @@ import {
   bannerVariants,
   ButtonPrimary,
   ButtonSecondary,
+  buttonVariants,
   Chip,
   chipStyles,
   Dropdown,
   Icon,
   iconType,
+  Modal,
   toastPlacements,
   Tooltip,
   tooltipPlacements,
@@ -26,6 +28,9 @@ import { useArchivingVersion } from '../shared/version'
 import ExportPanel from './ExportPanel'
 import { UpgradeDot, UpgradeModal } from '../shared/Upgrade'
 import SendEmailPanel, { type SendRequest } from '../../send-via-email/SendEmailPanel'
+
+// Version 16: how long the prototype pretends a download or archive takes before its success toast.
+const EXPORT_DELAY_MS = 3000
 
 /** The Figma "Bulk documents" explainer at the top of the bulk editor. */
 function BulkBanner({ count }: { count: number }) {
@@ -64,7 +69,7 @@ export default function EditorPage({ bulk = false }: { bulk?: boolean }) {
 function DocumentEditor({ documentId, bulk }: { documentId: string | undefined; bulk: boolean }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { basePath, archiving, sendViaEmail, noEmployee, liveEditorHeader, newDocumentActions } = useArchivingVersion()
+  const { basePath, archiving, sendViaEmail, noEmployee, liveEditorHeader, newDocumentActions, exportModal } = useArchivingVersion()
   const { notification } = useNotifications()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const editor = useDocumentEditor(documentId)
@@ -79,6 +84,9 @@ function DocumentEditor({ documentId, bulk }: { documentId: string | undefined; 
   const [exportKey, setExportKey] = useState(0)
   const [sending, setSending] = useState(false)
   const [sendKey, setSendKey] = useState(0)
+  // Version 16: the "process has begun" modal shown after Download or Archive.
+  const [startedOpen, setStartedOpen] = useState(false)
+  const [started, setStarted] = useState<'download' | 'archive'>('download')
 
   const listPath = bulk ? `${basePath}/bulk` : `${basePath}/documents`
   if (!editor.doc || !!editor.doc.employeeIds !== bulk) return <Navigate to={listPath} replace />
@@ -109,6 +117,17 @@ function DocumentEditor({ documentId, bulk }: { documentId: string | undefined; 
     if (!id) return
     savedToast()
     navigate(`${listPath}/${id}`, { state: { newVersion: true } })
+  }
+
+  // Version 16: Download and Archive close the panel and open the modal; the success toast follows once the
+  // (pretend) process is done — even if the user has left the editor by then.
+  const startExport = (kind: 'download' | 'archive', count: number) => {
+    setExporting(false)
+    setStarted(kind)
+    setStartedOpen(true)
+    const many = bulk && count !== 1
+    const title = kind === 'download' ? (many ? 'Documents downloaded!' : 'Document downloaded!') : many ? 'Documents archived!' : 'Document archived!'
+    window.setTimeout(() => notification.success({ title, placement: toastPlacements.TOP_RIGHT }), EXPORT_DELAY_MS)
   }
 
   const cancelEditing = () => {
@@ -244,11 +263,27 @@ function DocumentEditor({ documentId, bulk }: { documentId: string | undefined; 
         // A bulk document's copies all go in one folder, so once some are archived the rest follow them there.
         folder={doc.archiveFolder ?? Object.values(doc.archivedFor ?? {})[0]?.folder ?? template?.archiveCategory ?? ''}
         // A prototype: nothing is downloaded.
-        onDownload={() => {}}
-        onArchive={(employeeIds, folder) => (bulk ? editor.archiveFor(employeeIds, folder) : editor.archive(folder))}
+        onDownload={({ employeeIds, layout }) => exportModal && startExport('download', layout === 'combined' ? 1 : employeeIds.length)}
+        onArchive={(employeeIds, folder) => {
+          if (bulk) editor.archiveFor(employeeIds, folder)
+          else editor.archive(folder)
+          if (exportModal) startExport('archive', employeeIds.length)
+        }}
         onClose={() => setExporting(false)}
       />
       {shareMenu && <SendEmailPanel key={`send-${sendKey}`} visible={sending} employee={noEmployee ? undefined : employees[0]} onSend={send} onClose={() => setSending(false)} />}
+      {exportModal && (
+        <Modal
+          visible={startedOpen}
+          title={`${started === 'archive' ? 'Archive' : 'Download'} ${bulk ? 'documents' : 'document'}`}
+          onClose={() => setStartedOpen(false)}
+          footer={{ buttons: [{ variant: buttonVariants.PRIMARY, props: { children: 'Done', onClick: () => setStartedOpen(false) } }] }}
+        >
+          <Typography>
+            {`The ${started === 'archive' ? 'archiving' : 'download'} process has begun! You can leave the page and keep working, we will notify you once the process is completed.`}
+          </Typography>
+        </Modal>
+      )}
       {shareUpgrade && <UpgradeModal visible={upgradeOpen} onClose={() => setUpgradeOpen(false)} />}
     </EditorLayout>
   )

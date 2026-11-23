@@ -52,6 +52,7 @@ const groups = [
       { label: 'Bulk export', path: '/archiving/version-13' },
       { label: 'Archiving as upgrade', path: '/archiving/version-14' },
       { label: 'No archiving', path: '/archiving/version-15' },
+      { label: 'Export confirmation', path: '/archiving/version-16' },
     ],
   },
   {

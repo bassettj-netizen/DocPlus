@@ -57,6 +57,9 @@ export interface ArchivingVersion {
   newDocumentActions?: boolean
   /** Version 13: open documents' three-dot menu has Delete, which asks for confirmation in a danger modal. */
   deleteDocuments?: boolean
+  /** Version 16: the Export panel has no Downloaded / Archived notes and a Cancel (tertiary) button instead of Done.
+   *  Download and Archive close the panel and open a "process has begun" modal; a success toast follows. */
+  exportModal?: boolean
 }
 
 export const ArchivingVersionContext = createContext<ArchivingVersion>({ basePath: '/archiving/version-1', archivedTab: false })

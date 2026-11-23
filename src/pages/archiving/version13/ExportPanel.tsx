@@ -3,6 +3,7 @@ import {
   ButtonGhost,
   ButtonPrimary,
   ButtonSecondary,
+  ButtonTertiary,
   constants,
   Chip,
   chipStyles,
@@ -209,7 +210,7 @@ export default function ExportPanel({
   const [archivedHere, setArchivedHere] = useState<number>()
 
   // Version 14: individual documents have no employee, so nothing here depends on one.
-  const { noEmployee, genericArchiveSystem, archiving } = useArchivingVersion()
+  const { noEmployee, genericArchiveSystem, archiving, exportModal } = useArchivingVersion()
   // Version 14, or a Send via email document created without an employee.
   const withoutEmployee = (!!noEmployee || employees.length === 0) && !bulk
   const inScope = bulk && scope === 'selected' ? employees.filter((e) => selectedIds.includes(e.id)) : employees
@@ -257,7 +258,16 @@ export default function ExportPanel({
   }
 
   let archiveStatus: ReactNode = null
-  if (archivedHere !== undefined) {
+  // Version 16: no Downloaded / Archived notes — the panel closes and a modal confirms instead.
+  if (exportModal) {
+    if (alreadyArchived > 0 && !allArchived) {
+      archiveStatus = (
+        <Typography as="span" size="base-sm" color="neutral-darken2">
+          {alreadyArchived} {alreadyArchived === 1 ? 'is' : 'are'} already archived and will be skipped
+        </Typography>
+      )
+    }
+  } else if (archivedHere !== undefined) {
     archiveStatus = (
       <Done>
         {bulk ? `Archived ${plural(archivedHere, 'document')}` : 'Archived'} in {ARCHIVE_SYSTEM}, in {folder}
@@ -314,7 +324,7 @@ export default function ExportPanel({
         divider: true,
         content: (
           <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-            <ButtonPrimary onClick={onClose}>Done</ButtonPrimary>
+            {exportModal ? <ButtonTertiary onClick={onClose}>Cancel</ButtonTertiary> : <ButtonPrimary onClick={onClose}>Done</ButtonPrimary>}
           </div>
         ),
       }}
@@ -368,7 +378,7 @@ export default function ExportPanel({
                 {bulk && !combined && !noneSelected ? `Download ${plural(inScope.length, 'file')}` : 'Download'}
               </ButtonSecondary>
             }
-            status={downloaded && <Done>{downloaded}</Done>}
+            status={downloaded && !exportModal && <Done>{downloaded}</Done>}
           >
             <RadioGroup
               name="export-format"
