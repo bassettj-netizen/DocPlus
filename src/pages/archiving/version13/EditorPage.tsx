@@ -69,7 +69,7 @@ export default function EditorPage({ bulk = false }: { bulk?: boolean }) {
 function DocumentEditor({ documentId, bulk }: { documentId: string | undefined; bulk: boolean }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { basePath, archiving, sendViaEmail, noEmployee, liveEditorHeader, newDocumentActions, exportModal } = useArchivingVersion()
+  const { basePath, archiving, sendViaEmail, noEmployee, liveEditorHeader, newDocumentActions, exportModal, saveAsNewVersionButton } = useArchivingVersion()
   const { notification } = useNotifications()
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const editor = useDocumentEditor(documentId)
@@ -220,9 +220,14 @@ function DocumentEditor({ documentId, bulk }: { documentId: string | undefined; 
     actions = (
       <>
         <ArchivedChip date={doc.archivedAt!} label={ARCHIVE_SYSTEM} />
-        <ButtonSecondary leftIcon={iconType.EditOutlined} onClick={() => setEditing(true)}>
-          Edit
-        </ButtonSecondary>
+        {saveAsNewVersionButton ? (
+          // Version 13: straight to a copy in the Active list, opened in the editor.
+          <ButtonSecondary onClick={saveAsNewVersion}>Save as new version</ButtonSecondary>
+        ) : (
+          <ButtonSecondary leftIcon={iconType.EditOutlined} onClick={() => setEditing(true)}>
+            Edit
+          </ButtonSecondary>
+        )}
         {shareButton}
         {exportButton}
       </>

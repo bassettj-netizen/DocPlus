@@ -58,7 +58,7 @@ function employeeOf(doc: HrdDocument) {
 // either tab alongside their own, told apart by the Owner column.
 export default function DocumentsPage() {
   const navigate = useNavigate()
-  const { basePath, genericArchiveSystem, searchNameOnly, largeListDescription, scheduledDeletion, archiving, noSharing, noEmployee, documentsHeading, deleteDocuments } = useArchivingVersion()
+  const { basePath, genericArchiveSystem, searchNameOnly, largeListDescription, scheduledDeletion, archiving, noSharing, noEmployee, documentsHeading, deleteDocuments, activeDocuments } = useArchivingVersion()
   const store = useArchivingStore()
   const archiveSystem = genericArchiveSystem ? GENERIC_ARCHIVE_SYSTEM : ARCHIVE_SYSTEM
   // Versions 13–15 (Figma "Documents" Archived tab): "Filed in your HR system", without the personnel file.
@@ -141,7 +141,7 @@ export default function DocumentsPage() {
                 setSearch('')
               }}
               options={[
-                { key: 'open', label: `Open (${openDocuments.length})`, content: null },
+                { key: 'open', label: `${activeDocuments ? 'Active' : 'Open'} (${openDocuments.length})`, content: null },
                 archiving === 'upgrade'
                   ? { key: 'archived', label: <UpgradeDot>Archived</UpgradeDot>, content: null }
                   : { key: 'archived', label: `Archived (${archivedDocuments.length})`, content: null },
@@ -153,7 +153,7 @@ export default function DocumentsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <Typography as="span" size="heading-md" weight="semibold">
-                  {archiving === 'none' ? 'My documents' : TAB_TITLES[tab]}
+                  {archiving === 'none' ? 'My documents' : activeDocuments && tab === 'open' ? 'Active documents' : TAB_TITLES[tab]}
                 </Typography>
                 <Typography as="span" size={largeListDescription ? 'base' : 'base-sm'} color="neutral-darken2">
                   {tab === 'archived'
@@ -206,7 +206,7 @@ export default function DocumentsPage() {
                     ? 'No archived documents yet.'
                     : archiving === 'none'
                       ? 'No documents yet. Create one with New document.'
-                      : 'No open documents. Create one with New document.',
+                      : `No ${activeDocuments ? 'active' : 'open'} documents. Create one with New document.`,
               }}
             />
 

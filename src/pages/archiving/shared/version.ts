@@ -60,6 +60,11 @@ export interface ArchivingVersion {
   /** Version 16: the Export panel has no Downloaded / Archived notes and a Cancel (tertiary) button instead of Done.
    *  Download and Archive close the panel and open a "process has begun" modal; a success toast follows. */
   exportModal?: boolean
+  /** Version 13: the lists' Open tab, heading and empty state say "Active" instead of "Open". */
+  activeDocuments?: boolean
+  /** Version 13: an archived document has "Save as new version" in place of Edit — it copies the document straight
+   *  into the Active list and opens the copy, without an editing step first. */
+  saveAsNewVersionButton?: boolean
 }
 
 export const ArchivingVersionContext = createContext<ArchivingVersion>({ basePath: '/archiving/version-1', archivedTab: false })

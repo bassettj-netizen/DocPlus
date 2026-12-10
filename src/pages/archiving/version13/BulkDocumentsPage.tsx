@@ -40,7 +40,7 @@ function ArchiveProgress({ doc }: { doc: HrdDocument }) {
 // shows how far it's got.
 export default function BulkDocumentsPage() {
   const navigate = useNavigate()
-  const { basePath, archiving, bulkDocumentsHeading } = useArchivingVersion()
+  const { basePath, archiving, bulkDocumentsHeading, activeDocuments } = useArchivingVersion()
   const documents = useDocuments().filter((doc) => doc.employeeIds && !doc.unsaved)
   const [searchParams, setSearchParams] = useSearchParams()
   // Versions 14 and 15 (no archiving): only ever the open documents.
@@ -113,7 +113,7 @@ export default function BulkDocumentsPage() {
                 setSearch('')
               }}
               options={[
-                { key: 'open', label: `Open (${openDocuments.length})`, content: null },
+                { key: 'open', label: `${activeDocuments ? 'Active' : 'Open'} (${openDocuments.length})`, content: null },
                 archiving === 'upgrade'
                   ? { key: 'archived', label: <UpgradeDot>Archived</UpgradeDot>, content: null }
                   : { key: 'archived', label: `Archived (${archivedDocuments.length})`, content: null },
@@ -125,7 +125,7 @@ export default function BulkDocumentsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <Typography as="span" size="heading-md" weight="semibold">
-                  {archiving === 'none' ? 'Bulk documents' : tab === 'archived' ? 'Archived bulk documents' : 'Open bulk documents'}
+                  {archiving === 'none' ? 'Bulk documents' : tab === 'archived' ? 'Archived bulk documents' : activeDocuments ? 'Active bulk documents' : 'Open bulk documents'}
                 </Typography>
                 <Typography as="span" size="base" color="neutral-darken2">
                   {tab === 'archived'
@@ -166,7 +166,7 @@ export default function BulkDocumentsPage() {
                     ? 'No archived bulk documents yet.'
                     : archiving === 'none'
                       ? 'No bulk documents yet. Create one with New bulk document.'
-                      : 'No open bulk documents. Create one with New bulk document.',
+                      : `No ${activeDocuments ? 'active' : 'open'} bulk documents. Create one with New bulk document.`,
               }}
             />
           </div>
