@@ -169,7 +169,7 @@ export function PersonalOfficeHome() {
                 }
                 title="HR Documents Basic"
                 text="Easily create documents and design your own templates"
-                action={<WatchNow onClick={() => navigate(`${basePath}/home`)} />}
+                action={<WatchNow label="Try now" onClick={() => navigate(`${basePath}/home`)} />}
               />
             </PoCard>
           </div>
