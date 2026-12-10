@@ -1,4 +1,15 @@
-const groups = [
+interface MenuLink {
+  label: string
+  path: string
+}
+
+/** Links shown together under a sub-heading inside a group's card. */
+interface MenuSection {
+  title: string
+  items: MenuLink[]
+}
+
+const groups: { title: string; items: (MenuLink | MenuSection)[] }[] = [
   {
     title: 'Bulk Approvals',
     items: [
@@ -62,6 +73,68 @@ const groups = [
       { label: 'No employee', path: '/send-via-email/version-2' },
     ],
   },
+  {
+    title: 'Onboarding',
+    items: [
+      {
+        // One prototype, two ways into it.
+        title: 'Version 1',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-1/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-1/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 2 · Connected visual',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-2/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-2/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 3 · Build-up strip',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-3/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-3/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 4 · Setup map',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-4/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-4/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 5 · Exploded layers',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-5/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-5/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 6 · Progress ring',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-6/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-6/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 7 · Timeline',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-7/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-7/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 8 · Setup in the visual',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-8/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-8/work-aid' },
+        ],
+      },
+    ],
+  },
 ]
 
 export default function MenuPage() {
@@ -74,13 +147,28 @@ export default function MenuPage() {
             <div key={group.title} style={styles.card}>
               <h2 style={styles.cardTitle}>{group.title}</h2>
               <ul style={styles.list}>
-                {group.items.map((item) => (
-                  <li key={item.path}>
-                    <a href={item.path} style={styles.link}>
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
+                {group.items.map((item) =>
+                  'items' in item ? (
+                    <li key={item.title}>
+                      <h3 style={styles.sectionTitle}>{item.title}</h3>
+                      <ul style={styles.sectionList}>
+                        {item.items.map((link) => (
+                          <li key={link.path}>
+                            <a href={link.path} style={styles.link}>
+                              {link.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ) : (
+                    <li key={item.path}>
+                      <a href={item.path} style={styles.link}>
+                        {item.label}
+                      </a>
+                    </li>
+                  ),
+                )}
               </ul>
             </div>
           ))}
@@ -136,6 +224,21 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     flexDirection: 'column',
     gap: '8px',
+  },
+  sectionTitle: {
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#555',
+    margin: '0 0 4px',
+  },
+  sectionList: {
+    listStyle: 'none',
+    padding: '0 0 0 12px',
+    margin: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+    borderLeft: '2px solid #e0e0e0',
   },
   link: {
     display: 'block',

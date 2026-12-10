@@ -160,3 +160,46 @@ body.archiving-editor:not(.archiving-toasts-corner) .goat-notification-topRight 
   align-items: center;
   align-self: center;
 }
+
+/* Onboarding: GOAT-UI's Tour popovers are 520px wide, which pushed the
+   editor's "Document preview" step off the left of the screen. The Figma's
+   "Tour" instances are 450px. Scoped by body.onboarding-tour, set while an
+   onboarding tour is mounted (OnboardingTour). */
+body.onboarding-tour .goat-tour,
+body.onboarding-tour .goat-tour-content {
+  width: 450px !important;
+}
+
+/* Onboarding Version 2's home visual: a finished part's line flows into the
+   company document (ValueVisual). */
+@keyframes onboarding-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.onboarding-flow {
+  animation: onboarding-flow 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-flow {
+    animation: none;
+  }
+}
+
+/* The onboarding GoalBar's steps: the steps have titles only, so drop the empty description line that lifts each
+   title above its number, and centre the number, the title and the line to the next step on one axis. */
+.onboarding-goal-bar .goat-steps-item-container {
+  display: flex;
+  align-items: center;
+}
+.onboarding-goal-bar .goat-steps-item-description:has(> p:empty) {
+  display: none;
+}
+.onboarding-goal-bar .goat-steps-item-content {
+  display: flex;
+  align-items: center;
+}
+.onboarding-goal-bar .goat-steps-item-title::after {
+  top: 50%;
+  transform: translateY(-50%);
+}

@@ -50,6 +50,7 @@ import ArchivingV15 from './pages/archiving/Version15'
 import ArchivingV16 from './pages/archiving/Version16'
 import SendViaEmailV1 from './pages/send-via-email/Version1'
 import SendViaEmailV2 from './pages/send-via-email/Version2'
+import OnboardingVersion from './pages/onboarding/Version'
 
 function AppShell() {
   const navigate = useNavigate()
@@ -157,6 +158,14 @@ function App() {
         <Route path="/archiving/version-16/*" element={<ArchivingV16 />} />
         <Route path="/send-via-email/version-1/*" element={<SendViaEmailV1 />} />
         <Route path="/send-via-email/version-2/*" element={<SendViaEmailV2 />} />
+        <Route path="/onboarding/version-1/*" element={<OnboardingVersion version={1} />} />
+        <Route path="/onboarding/version-2/*" element={<OnboardingVersion version={2} />} />
+        <Route path="/onboarding/version-3/*" element={<OnboardingVersion version={3} />} />
+        <Route path="/onboarding/version-4/*" element={<OnboardingVersion version={4} />} />
+        <Route path="/onboarding/version-5/*" element={<OnboardingVersion version={5} />} />
+        <Route path="/onboarding/version-6/*" element={<OnboardingVersion version={6} />} />
+        <Route path="/onboarding/version-7/*" element={<OnboardingVersion version={7} />} />
+        <Route path="/onboarding/version-8/*" element={<OnboardingVersion version={8} />} />
       </Routes>
     </ThemeProvider>
   )
