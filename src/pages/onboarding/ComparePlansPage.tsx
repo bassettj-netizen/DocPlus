@@ -3,18 +3,23 @@ import { useNavigate } from 'react-router-dom'
 import { ButtonGhost, ButtonPrimary, ButtonSecondary, Chip, chipStyles, constants, Icon, iconType, tourPlacements, Typography } from '@goat-ui/goat-ui-core'
 import HrdLayout from './HrdLayout'
 import type { OnboardingTourStep } from './OnboardingTour'
-import { useBasePath } from './paths'
+import { useGuideTour } from './guideStore'
+import { PLAN_LABELS } from './plans'
+import { useBasePath, useHelpers } from './paths'
 import usePageTour from './usePageTour'
 
 const { colorPalette } = constants
 
-// Sampled from the Figma "Compare plans · Basic": the page, the table's group rows, and the tint down the
-// user's own plan's column.
+// Sampled from the Figma "Compare plans · Basic": the page and the table's group rows.
 const PAGE_COLOR = '#F5F7FC'
 const GROUP_COLOR = '#EEF2FC'
-const CURRENT_PLAN_TINT = '#FDF9E8'
+// The tint down the user's own plan's column: Basic's chip colour, at its palest.
+const CURRENT_PLAN_TINT = colorPalette.blue.lighten5
 
 type Plan = 'basic' | 'collaborate' | 'automate'
+
+/** Each plan's colour, as its chip (PlanChip) has it: the bar along the top of its card, and the current plan's outline. */
+const PLAN_ACCENTS: Record<Plan, string> = { basic: colorPalette.blue.base, collaborate: colorPalette.cyan.base, automate: colorPalette.orange.base }
 
 const PLANS: Plan[] = ['basic', 'collaborate', 'automate']
 
@@ -90,15 +95,14 @@ function CellContent({ cell }: { cell: Cell }) {
 }
 
 interface PlanCardProps {
-  name: string
-  accent: string
+  plan: Plan
   description: string
   channel: string
   current?: boolean
   action: ReactNode
 }
 
-function PlanCard({ name, accent, description, channel, current, action }: PlanCardProps) {
+function PlanCard({ plan, description, channel, current, action }: PlanCardProps) {
   return (
     <div
       style={{
@@ -109,15 +113,15 @@ function PlanCard({ name, accent, description, channel, current, action }: PlanC
         padding: '0 18px 18px',
         borderRadius: 8,
         backgroundColor: colorPalette.white,
-        border: current ? `2px solid ${colorPalette.yellow.base}` : `1px solid ${colorPalette.neutral.lighten3}`,
+        border: current ? `2px solid ${PLAN_ACCENTS[plan]}` : `1px solid ${colorPalette.neutral.lighten3}`,
       }}
     >
-      <span style={{ display: 'block', height: 6, backgroundColor: accent }} />
+      <span style={{ display: 'block', height: 6, backgroundColor: PLAN_ACCENTS[plan] }} />
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Typography as="span" size="heading-md" weight="bold">
-          {name}
+          {PLAN_LABELS[plan]}
         </Typography>
-        {current && <Chip label="YOUR PLAN" chipStyle={chipStyles.ACCENT_YELLOW} />}
+        {current && <Chip label="YOUR PLAN" chipStyle={chipStyles.ACCENT_NEUTRAL} />}
       </span>
       <Typography size="base-sm" color="neutral-darken3">
         {description}
@@ -158,7 +162,10 @@ const TOUR_STEPS: OnboardingTourStep[] = [
 ]
 
 export default function ComparePlansPage() {
-  const { start: startTour, tour } = usePageTour(TOUR_STEPS)
+  const { start, tour } = usePageTour(TOUR_STEPS)
+  const { tours } = useHelpers()
+  const startTour = tours ? start : undefined
+  useGuideTour(startTour)
   const navigate = useNavigate()
   const basePath = useBasePath()
   const cellBackground = (plan: Plan) => (plan === 'basic' ? CURRENT_PLAN_TINT : 'transparent')
@@ -189,8 +196,7 @@ export default function ComparePlansPage() {
             </Typography>
           </div>
           <PlanCard
-            name="Basic"
-            accent={colorPalette.yellow.base}
+            plan="basic"
             description="Included with your Haufe Personal Office licence. Create legally compliant documents from Haufe templates."
             channel="Included in Haufe Personal Office"
             current
@@ -204,15 +210,13 @@ export default function ComparePlansPage() {
             }
           />
           <PlanCard
-            name="Collaborate"
-            accent={colorPalette.purple.base}
+            plan="collaborate"
             description="For HR teams that create, share and approve documents together."
             channel="Available in the Haufe Shop"
             action={<ButtonPrimary>Upgrade in shop</ButtonPrimary>}
           />
           <PlanCard
-            name="Automate"
-            accent={colorPalette.blue.base}
+            plan="automate"
             description="Fill documents automatically with employee data and create them in bulk."
             channel="Through our sales team"
             action={<ButtonSecondary>Contact sales</ButtonSecondary>}

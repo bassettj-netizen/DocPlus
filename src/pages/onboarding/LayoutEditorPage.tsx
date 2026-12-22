@@ -20,7 +20,8 @@ import {
 import GoalBar from './GoalBar'
 import HrdLayout from './HrdLayout'
 import OnboardingTour, { type OnboardingTourStep } from './OnboardingTour'
-import { useBasePath } from './paths'
+import { useGuideTour } from './guideStore'
+import { useBasePath, useHelpers } from './paths'
 import { onboardingStore, useOnboarding } from './store'
 
 const { colorPalette } = constants
@@ -166,10 +167,11 @@ export default function LayoutEditorPage() {
 
   const [tourOpen, setTourOpen] = useState(false)
   const [tourStep, setTourStep] = useState(0)
+  const { tours, autoTours } = useHelpers()
 
   // The first-visit tour, once the page has laid out so its targets are there.
   useEffect(() => {
-    if (seenTours.layout) return
+    if (!autoTours || seenTours.layout) return
     const timer = window.setTimeout(() => setTourOpen(true), 400)
     return () => window.clearTimeout(timer)
     // Only on arrival: finishing the tour marks it seen, which mustn't restart it.
@@ -195,6 +197,7 @@ export default function LayoutEditorPage() {
     setTourStep(0)
     setTourOpen(true)
   }
+  useGuideTour(tours ? replayTour : undefined)
 
   const pickLogo = (file?: File) => {
     if (!file || !file.type.startsWith('image/')) return
@@ -339,7 +342,7 @@ export default function LayoutEditorPage() {
   )
 
   return (
-    <HrdLayout active="admin" onTours={replayTour}>
+    <HrdLayout active="admin" onTours={tours ? replayTour : undefined}>
       {/* overflow: clip, here and below, so the tour's scrolling to its targets can't shift the page (see OnboardingTour). */}
       <div style={{ display: 'flex', flexDirection: 'column', height: `calc(100vh - ${HEADER_HEIGHT}px)`, overflow: 'clip', backgroundColor: colorPalette.white }}>
         <GoalBar current={goalStep} flow="layout" />

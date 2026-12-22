@@ -51,6 +51,13 @@ import ArchivingV16 from './pages/archiving/Version16'
 import SendViaEmailV1 from './pages/send-via-email/Version1'
 import SendViaEmailV2 from './pages/send-via-email/Version2'
 import OnboardingVersion from './pages/onboarding/Version'
+import type { Helpers } from './pages/onboarding/paths'
+
+// Onboarding versions 9–11 (see onboarding/Version): product tours alone, without the step bar; the floating guide
+// alone; and the floating guide with the tours on demand. The guide shows the steps, so 10 and 11 have no step bar.
+const PRODUCT_TOUR_HELPERS: Helpers = { tours: true, autoTours: true, floating: false, stepBar: false }
+const FLOATING_HELPERS: Helpers = { tours: false, autoTours: false, floating: true, stepBar: false }
+const FLOATING_AND_TOUR_HELPERS: Helpers = { tours: true, autoTours: false, floating: true, stepBar: false }
 
 function AppShell() {
   const navigate = useNavigate()
@@ -158,14 +165,17 @@ function App() {
         <Route path="/archiving/version-16/*" element={<ArchivingV16 />} />
         <Route path="/send-via-email/version-1/*" element={<SendViaEmailV1 />} />
         <Route path="/send-via-email/version-2/*" element={<SendViaEmailV2 />} />
-        <Route path="/onboarding/version-1/*" element={<OnboardingVersion version={1} />} />
-        <Route path="/onboarding/version-2/*" element={<OnboardingVersion version={2} />} />
-        <Route path="/onboarding/version-3/*" element={<OnboardingVersion version={3} />} />
-        <Route path="/onboarding/version-4/*" element={<OnboardingVersion version={4} />} />
-        <Route path="/onboarding/version-5/*" element={<OnboardingVersion version={5} />} />
-        <Route path="/onboarding/version-6/*" element={<OnboardingVersion version={6} />} />
-        <Route path="/onboarding/version-7/*" element={<OnboardingVersion version={7} />} />
-        <Route path="/onboarding/version-8/*" element={<OnboardingVersion version={8} />} />
+        <Route path="/onboarding/version-1/*" element={<OnboardingVersion version={1} homeVisual={1} />} />
+        <Route path="/onboarding/version-2/*" element={<OnboardingVersion version={2} homeVisual={2} />} />
+        <Route path="/onboarding/version-3/*" element={<OnboardingVersion version={3} homeVisual={3} />} />
+        <Route path="/onboarding/version-4/*" element={<OnboardingVersion version={4} homeVisual={4} />} />
+        <Route path="/onboarding/version-5/*" element={<OnboardingVersion version={5} homeVisual={5} />} />
+        <Route path="/onboarding/version-6/*" element={<OnboardingVersion version={6} homeVisual={6} />} />
+        <Route path="/onboarding/version-7/*" element={<OnboardingVersion version={7} homeVisual={7} />} />
+        <Route path="/onboarding/version-8/*" element={<OnboardingVersion version={8} homeVisual={8} />} />
+        <Route path="/onboarding/version-9/*" element={<OnboardingVersion version={9} homeVisual={10} helpers={PRODUCT_TOUR_HELPERS} />} />
+        <Route path="/onboarding/version-10/*" element={<OnboardingVersion version={10} homeVisual={9} helpers={FLOATING_HELPERS} />} />
+        <Route path="/onboarding/version-11/*" element={<OnboardingVersion version={11} homeVisual={9} helpers={FLOATING_AND_TOUR_HELPERS} />} />
       </Routes>
     </ThemeProvider>
   )

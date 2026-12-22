@@ -1,6 +1,7 @@
 import { useEffect, type ComponentProps, type ReactNode } from 'react'
 import { ButtonPrimary, buttonVariants, Tour } from '@goat-ui/goat-ui-core'
 import type { ButtonConfig } from '@goat-ui/goat-ui-core'
+import { guideStore } from './guideStore'
 
 type TourPlacement = NonNullable<ComponentProps<typeof Tour>['placement']>
 
@@ -9,6 +10,11 @@ export interface OnboardingTourStep {
   description: ReactNode
   /** The data-tour value of the element the step points at; none centres the step on the screen. */
   target?: string
+  /**
+   * A selector for the element around the target to highlight instead – for parts of GOAT-UI components that take
+   * no data attributes, such as one section of a Collapsible (the marker sits in its header).
+   */
+  within?: string
   /** Where the popover sits around the target, as in the Figma. */
   placement?: TourPlacement
   /** The last step's button; "Next" on the others. */
@@ -28,8 +34,9 @@ interface OnboardingTourProps {
  * Points a tour step at the element marked data-tour="key" — or, when that's a marker inside a menu item (the
  * Sidebar's items take no data attributes), at the whole item.
  */
-const tourTarget = (key: string) => () => {
+const tourTarget = (key: string, within?: string) => () => {
   const element = document.querySelector<HTMLElement>(`[data-tour="${key}"]`)
+  if (within) return element?.closest<HTMLElement>(within) ?? element
   return element?.closest<HTMLElement>('li') ?? element
 }
 
@@ -46,6 +53,12 @@ export default function OnboardingTour({ steps, open, current, onChange, onClose
     document.body.classList.add('onboarding-tour')
     return () => document.body.classList.remove('onboarding-tour')
   }, [])
+
+  // The floating guide (versions 10 and 11) steps aside while a tour is showing.
+  useEffect(() => {
+    guideStore.setTourOpen(open)
+  }, [open])
+  useEffect(() => () => guideStore.setTourOpen(false), [])
 
   const tourSteps = steps.map((step, index) => {
     const last = index === steps.length - 1
@@ -71,7 +84,7 @@ export default function OnboardingTour({ steps, open, current, onChange, onClose
         ) : (
           step.description
         ),
-      target: step.target ? tourTarget(step.target) : undefined,
+      target: step.target ? tourTarget(step.target, step.within) : undefined,
       actions,
     }
   })

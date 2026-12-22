@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ButtonSecondary, Chip, chipStyles, constants, Icon, iconType, Typography } from '@goat-ui/goat-ui-core'
+import PlanChip from './PlanChip'
 import { GOAL_COLORS, GOAL_COPY } from './goals'
 import { doneCount, GOALS, type Goal } from './store'
 
@@ -93,7 +94,7 @@ export default function SetupChecklist({ heading, done, onStart, children, highl
         <Typography as="span" size="base-lg" weight="semibold">
           {heading}
         </Typography>
-        <Chip label="BASIC PLAN" chipStyle={chipStyles.ACCENT_NEUTRAL} />
+        <PlanChip plan="basic" />
         <span style={{ flex: 1 }} />
         <Typography as="span" color="primary-base">{`${count} of ${GOALS.length} done`}</Typography>
       </div>

@@ -133,6 +133,28 @@ const groups: { title: string; items: (MenuLink | MenuSection)[] }[] = [
           { label: 'From a work aid', path: '/onboarding/version-8/work-aid' },
         ],
       },
+      {
+        // Versions 9–11: one combined home, three ways of helping.
+        title: 'Version 9 · Combined home + product tours',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-9/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-9/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 10 · Combined home + floating help',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-10/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-10/work-aid' },
+        ],
+      },
+      {
+        title: 'Version 11 · Combined home + floating help and tours',
+        items: [
+          { label: 'From Personal Office', path: '/onboarding/version-11/personal-office' },
+          { label: 'From a work aid', path: '/onboarding/version-11/work-aid' },
+        ],
+      },
     ],
   },
 ]

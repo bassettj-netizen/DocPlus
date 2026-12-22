@@ -86,50 +86,58 @@ export default function OnboardingForm({ fields, onChange, layouts, openSections
 
         <div data-tour="editor-fields" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Typography weight="semibold">Input fields</Typography>
-          <Collapsible
-            // Remounted with new open sections when the tour ends (see the editor).
-            key={openSections.join(',')}
-            defaultActiveKey={openSections}
-            items={[
-              {
-                key: 'intro',
-                header: <SectionHeader label="Intro" chip={<CountChip label={`${counts.intro}/3`} complete={counts.intro === 3} />} />,
-                children: (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 }}>
-                    {input('employer', 'Arbeitgeber')}
-                    {input('firstName', 'Vorname Arbeitnehmerin')}
-                    {input('lastName', 'Nachname Arbeitnehmerin')}
-                  </div>
-                ),
-              },
-              {
-                key: 'requested-by',
-                header: (
-                  <SectionHeader label="Auf wessen Wunsch erfolgt die Teilnahme an der Fortbildung?" chip={<CountChip label="QUESTION" complete={counts.requestedBy === 1} />} />
-                ),
-                children: (
-                  <div style={{ padding: 16 }}>
-                    <RadioGroup
-                      name="requested-by"
-                      label="Teilnahme auf Wunsch"
-                      options={[
-                        { label: 'des Arbeitgebers', value: 'employer' },
-                        { label: 'der Arbeitnehmerin / des Arbeitnehmers', value: 'employee' },
-                      ]}
-                      value={fields.requestedBy ?? ''}
-                      onChange={(event) => set('requestedBy', event.target.value)}
-                    />
-                  </div>
-                ),
-              },
-              {
-                key: 'costs',
-                header: <SectionHeader label="Lehrgangskosten" chip={<CountChip label={`${counts.costs}/1`} complete={counts.costs === 1} />} />,
-                children: <div style={{ padding: 16 }}>{input('costCoverage', 'Kostenübernahme Betrag', 'Enter number')}</div>,
-              },
-            ]}
-            expandIcon={({ isActive }) => <Icon type={isActive ? iconType.ChevronDownOutlined : iconType.ChevronRightOutlined} />}
-          />
+          {/* The tour's "Document structure" step: the sections alone, without the heading above them. */}
+          <div data-tour="editor-sections">
+            <Collapsible
+              // Remounted with new open sections when the tour ends (see the editor).
+              key={openSections.join(',')}
+              defaultActiveKey={openSections}
+              items={[
+                {
+                  key: 'intro',
+                  header: (
+                    // The tour's "Adding values" step finds the Intro section by this marker.
+                    <span data-tour="editor-first-section" style={{ display: 'contents' }}>
+                      <SectionHeader label="Intro" chip={<CountChip label={`${counts.intro}/3`} complete={counts.intro === 3} />} />
+                    </span>
+                  ),
+                  children: (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16 }}>
+                      {input('employer', 'Arbeitgeber')}
+                      {input('firstName', 'Vorname Arbeitnehmerin')}
+                      {input('lastName', 'Nachname Arbeitnehmerin')}
+                    </div>
+                  ),
+                },
+                {
+                  key: 'requested-by',
+                  header: (
+                    <SectionHeader label="Auf wessen Wunsch erfolgt die Teilnahme an der Fortbildung?" chip={<CountChip label="QUESTION" complete={counts.requestedBy === 1} />} />
+                  ),
+                  children: (
+                    <div style={{ padding: 16 }}>
+                      <RadioGroup
+                        name="requested-by"
+                        label="Teilnahme auf Wunsch"
+                        options={[
+                          { label: 'des Arbeitgebers', value: 'employer' },
+                          { label: 'der Arbeitnehmerin / des Arbeitnehmers', value: 'employee' },
+                        ]}
+                        value={fields.requestedBy ?? ''}
+                        onChange={(event) => set('requestedBy', event.target.value)}
+                      />
+                    </div>
+                  ),
+                },
+                {
+                  key: 'costs',
+                  header: <SectionHeader label="Lehrgangskosten" chip={<CountChip label={`${counts.costs}/1`} complete={counts.costs === 1} />} />,
+                  children: <div style={{ padding: 16 }}>{input('costCoverage', 'Kostenübernahme Betrag', 'Enter number')}</div>,
+                },
+              ]}
+              expandIcon={({ isActive }) => <Icon type={isActive ? iconType.ChevronDownOutlined : iconType.ChevronRightOutlined} />}
+            />
+          </div>
         </div>
       </div>
     </div>

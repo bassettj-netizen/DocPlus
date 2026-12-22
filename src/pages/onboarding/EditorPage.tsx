@@ -25,7 +25,8 @@ import GoalModal from './GoalModal'
 import { isOnboardingComplete } from './formRules'
 import OnboardingForm from './OnboardingForm'
 import OnboardingTour, { type OnboardingTourStep } from './OnboardingTour'
-import { useBasePath } from './paths'
+import { guideStore, useGuideTour } from './guideStore'
+import { useBasePath, useHelpers } from './paths'
 import { onboardingStore, useOnboarding } from './store'
 import { findTemplate } from './templates'
 import WorkAidWelcome, { WorkAidContextStrip } from './WorkAidWelcome'
@@ -59,13 +60,15 @@ const EDITOR_TOUR: OnboardingTourStep[] = [
   {
     title: 'Document structure',
     description: 'Your document is broken down into sections. Expand them to fill in the specific details for this employee.',
-    target: 'editor-form',
+    target: 'editor-sections',
     placement: tourPlacements.RIGHT,
   },
   {
     title: 'Adding values',
     description: 'Whatever you enter here - answer to a question or an input value - is automatically applied to the document.',
-    target: 'editor-fields',
+    // The first section (Intro): the marker is in its header, the highlight is the whole section.
+    target: 'editor-first-section',
+    within: '.goat-collapse-item',
     placement: tourPlacements.RIGHT,
     finishLabel: 'Start filling in',
   },
@@ -105,6 +108,7 @@ export default function EditorPage() {
   const fromWorkAid = searchParams.get('from') === 'work-aid'
   const { notification } = useNotifications()
   const { done, seenTours, companyTemplates } = useOnboarding()
+  const { tours, autoTours, floating } = useHelpers()
 
   const template = findTemplate(templateId, companyTemplates)
   const [fields, setFields] = useState<DocumentFields>(() => emptyFields(template.name))
@@ -130,7 +134,7 @@ export default function EditorPage() {
 
   // The first-visit tour, once the page has laid out so its targets are there.
   useEffect(() => {
-    if (welcomeOpen || seenTours.editor) return
+    if (!autoTours || welcomeOpen || seenTours.editor) return
     const timer = window.setTimeout(() => setTour('editor'), 400)
     return () => window.clearTimeout(timer)
     // Only on arrival: finishing the tour marks it seen, which mustn't restart it.
@@ -140,11 +144,12 @@ export default function EditorPage() {
   // "Save, share, or export" the first time everything is filled in.
   const saveTourShown = useRef(false)
   useEffect(() => {
-    if (!complete || saveTourShown.current || tour) return
+    // Only where tours start by themselves (version 9 and before); the floating guide moves on to Export instead.
+    if (!autoTours || !complete || saveTourShown.current || tour) return
     saveTourShown.current = true
     setTourStep(0)
     setTour('save')
-  }, [complete, tour])
+  }, [autoTours, complete, tour])
 
   const closeTour = () => {
     if (tour === 'editor') {
@@ -161,9 +166,17 @@ export default function EditorPage() {
     setTour('editor')
   }
 
+  useGuideTour(tours ? startTour : undefined)
+
+  // "Show me around" in the welcome: the editor tour, or – with no tours (version 10) – the floating guide's steps.
   const showAround = () => {
     onboardingStore.seeTour('workAidWelcome')
     setWelcomeOpen(false)
+    if (!tours) {
+      setOpenSections(['intro'])
+      if (floating) guideStore.setOpen(true)
+      return
+    }
     // Once the dialog has gone, so the tour's first step isn't drawn under it.
     window.setTimeout(startTour, 300)
   }
@@ -198,7 +211,8 @@ export default function EditorPage() {
     { key: 'notes', icon: <Icon type={iconType.NoteSendOutlined} />, onClick: () => {} },
     { key: 'history', icon: <Icon type={iconType.HistoryOutlined} />, onClick: () => {} },
   ] as unknown as SidebarItem[]
-  const railBottom = [{ key: 'explore', icon: <Icon type={iconType.CompassOutlined} />, onClick: startTour }] as unknown as SidebarItem[]
+  // The compass replays the tour, where there are tours.
+  const railBottom = (tours ? [{ key: 'explore', icon: <Icon type={iconType.CompassOutlined} />, onClick: startTour }] : []) as unknown as SidebarItem[]
 
   const actions = (
     <>
@@ -263,9 +277,12 @@ export default function EditorPage() {
             <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 40, display: 'flex', justifyContent: 'center', backgroundColor: PREVIEW_CANVAS_COLOR }}>
               <DocumentPreview fields={fields} />
             </div>
-            {/* What the preview's tour step points at: the whole preview pane, fixed over it so the tour doesn't
-                scroll the document. */}
-            <div data-tour="editor-preview" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
+            {/* What the preview's tour step points at: the document page alone (794px wide, centred, below the
+                canvas's 40px padding), fixed over it so the tour doesn't scroll the document. */}
+            <div
+              data-tour="editor-preview"
+              style={{ position: 'absolute', top: 40, bottom: 0, left: '50%', width: 794, maxWidth: 'calc(100% - 80px)', transform: 'translateX(-50%)', pointerEvents: 'none' }}
+            />
           </div>
         </div>
       </div>

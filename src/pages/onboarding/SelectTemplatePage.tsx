@@ -20,7 +20,8 @@ import { SOURCE_LABELS, type TemplateSource } from '../archiving/shared/data'
 import GoalBar from './GoalBar'
 import HrdLayout from './HrdLayout'
 import OnboardingTour, { type OnboardingTourStep } from './OnboardingTour'
-import { useBasePath } from './paths'
+import { useGuideLift, useGuideTour } from './guideStore'
+import { useBasePath, useHelpers } from './paths'
 import { onboardingStore, useOnboarding } from './store'
 import { availableTemplates } from './templates'
 
@@ -31,6 +32,8 @@ const SOURCE_ICON_COLOR: Record<TemplateSource, ColorValue> = { haufe: 'primary-
 
 // Sampled from the Figma toolbar behind Continue, as in Archiving.
 const TOOLBAR_COLOR = '#DDE5FA'
+// The toolbar's height and the page's padding below it: what the floating guide keeps clear of.
+const TOOLBAR_CLEARANCE = 64 + 16
 
 type Folder = 'overview' | TemplateSource
 
@@ -92,15 +95,16 @@ export default function SelectTemplatePage() {
   const [sort, setSort] = useState<'az' | 'za'>('az')
   const [tourOpen, setTourOpen] = useState(false)
   const [tourStep, setTourStep] = useState(0)
+  const { tours, autoTours } = useHelpers()
 
   // The tour waits a moment for the page to lay out, so its first step finds the folders.
   // Each flow has its own tour, so the company template one shows even after the document one.
   const tourKey = companyTemplate ? 'companyTemplateList' : 'templates'
   useEffect(() => {
-    if (seenTours[tourKey]) return
+    if (!autoTours || seenTours[tourKey]) return
     const timer = window.setTimeout(() => setTourOpen(true), 400)
     return () => window.clearTimeout(timer)
-  }, [seenTours, tourKey])
+  }, [autoTours, seenTours, tourKey])
 
   // "Product tours" in the side menu runs the tour again, from the start.
   const replayTour = () => {
@@ -112,6 +116,9 @@ export default function SelectTemplatePage() {
     setTourOpen(false)
     onboardingStore.seeTour(tourKey)
   }
+  useGuideTour(tours ? replayTour : undefined)
+  // The floating guide (versions 10 and 11) sits above the Continue toolbar, as in the Figma.
+  useGuideLift(TOOLBAR_CLEARANCE)
 
   const templates = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -128,7 +135,7 @@ export default function SelectTemplatePage() {
   }
 
   return (
-    <HrdLayout active="documents" onTours={replayTour}>
+    <HrdLayout active="documents" onTours={tours ? replayTour : undefined}>
       {/* Exactly the screen under the header, clipped, so the list scrolls inside it and the tour's scrolling to
           its targets can't shift the page (see OnboardingTour). */}
       <div

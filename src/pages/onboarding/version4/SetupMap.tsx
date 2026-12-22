@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Chip, chipStyles, constants, Typography } from '@goat-ui/goat-ui-core'
+import { constants, Typography } from '@goat-ui/goat-ui-core'
+import PlanChip from '../PlanChip'
 import { GOAL_COLORS, GOAL_COPY } from '../goals'
 import { GoalRow, ProgressBar, SectionDot } from '../SetupChecklist'
 import { doneCount, GOALS, type Goal } from '../store'
@@ -42,7 +43,7 @@ export default function SetupMap({ done, onStart, children }: SetupMapProps) {
         <Typography as="span" size="base-lg" weight="semibold">
           Set up your company documents
         </Typography>
-        <Chip label="BASIC PLAN" chipStyle={chipStyles.ACCENT_NEUTRAL} />
+        <PlanChip plan="basic" />
         <span style={{ flex: 1 }} />
         <Typography as="span" color="primary-base">{`${count} of ${GOALS.length} done`}</Typography>
       </div>

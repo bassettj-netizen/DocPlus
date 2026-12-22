@@ -1,11 +1,14 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ButtonSecondary, constants, Icon, iconType, tourPlacements, Typography } from '@goat-ui/goat-ui-core'
 import helpVideo from '../../assets/onboarding/help-video.png'
 import HrdLayout from './HrdLayout'
 import type { OnboardingTourStep } from './OnboardingTour'
+import { guideStore } from './guideStore'
 import { useBasePath, useOnboardingVersion } from './paths'
 import { GOAL_COLORS } from './goals'
+import PlanChip from './PlanChip'
+import type { Plan } from './plans'
 import SetupChecklist, { SectionDot } from './SetupChecklist'
 import { useOnboarding, type Goal } from './store'
 import useGoalStarter from './useGoalStarter'
@@ -17,6 +20,8 @@ import ExplodedLayers from './version5/ExplodedLayers'
 import ProgressRing from './version6/ProgressRing'
 import Timeline from './version7/Timeline'
 import SetupVisual from './version8/SetupVisual'
+import LayerRows from './version9/LayerRows'
+import LayerHome from './version9/LayerHome'
 
 const { colorPalette } = constants
 
@@ -172,14 +177,20 @@ const BUILDING_BLOCKS: { goal: Goal; title: string; description: string; action:
   },
 ]
 
-function LockedRow({ title, description, onUpgrade }: { title: string; description: string; onUpgrade: () => void }) {
+/** A feature from another plan: its plan's chip, what it does, and Upgrade. */
+function LockedRow({ title, description, plan, onUpgrade }: { title: string; description: string; plan: Plan; onUpgrade: () => void }) {
   return (
     <div
       style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 16px', borderRadius: 8, border: `1px solid ${colorPalette.neutral.lighten2}` }}
     >
       <Icon type={iconType.LockOutlined} color="neutral-darken2" size={24} />
       <div style={{ flex: 1 }}>
-        <Typography color="primary-darken2">{title}</Typography>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Typography as="span" color="primary-darken2">
+            {title}
+          </Typography>
+          <PlanChip plan={plan} />
+        </span>
         <Typography color="neutral-darken2">{description}</Typography>
       </div>
       <ButtonSecondary leftIcon={iconType.CrownOutlined} onClick={onUpgrade}>
@@ -189,12 +200,13 @@ function LockedRow({ title, description, onUpgrade }: { title: string; descripti
   )
 }
 
-function ExternalLink({ children }: { children: string }) {
+/** A link out to the HR Dokumente Portal. Flush: no padding, so it lines up with the text above it. */
+function ExternalLink({ children, flush = false }: { children: string; flush?: boolean }) {
   return (
     <a
       href="#"
       onClick={(event) => event.preventDefault()}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 8px', color: colorPalette.blue.darken2, textDecoration: 'none' }}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: flush ? 0 : '4px 8px', color: colorPalette.blue.darken2, textDecoration: 'none' }}
     >
       {children}
       <Icon type={iconType.ExternalLinkOutlined} size={12} color="primary-darken2" />
@@ -257,13 +269,21 @@ const TOUR_STEPS: OnboardingTourStep[] = [
 ]
 
 export default function HomePage() {
-  // The home's tour is hidden for now: no "Product tours" in its side menu. To bring it back, pass the hook's
-  // start to HrdLayout's onTours.
-  const { tour } = usePageTour(TOUR_STEPS)
   const { done } = useOnboarding()
   const navigate = useNavigate()
   const basePath = useBasePath()
   const { homeVisual } = useOnboardingVersion()
+  // Versions 9–11's homes: the layer cards (10 and 11), or version 8's rows drawn the same way (9).
+  const layerRows = homeVisual === 10
+  const layered = homeVisual === 9 || layerRows
+  // The home's tour is hidden for now: no "Product tours" in its side menu. To bring it back, pass the hook's
+  // start to HrdLayout's onTours. Versions 9–11 keep the start page free of helpers: no tour, no floating guide.
+  const { tour } = usePageTour(TOUR_STEPS)
+
+  // Back on the home (where the floating guide isn't shown), the guide opens by itself for the next goal started.
+  useEffect(() => guideStore.atHome(), [])
+
+
   // Compare plans, and the Upgrade buttons on features from other plans, open the plan comparison.
   const comparePlans = () => navigate(`${basePath}/compare-plans`)
   const start = useGoalStarter()
@@ -272,16 +292,19 @@ export default function HomePage() {
   const linked = homeVisual === 3 || homeVisual === 5
   const merged = homeVisual === 4 || homeVisual === 6 || homeVisual === 7
   const setupInVisual = homeVisual === 8
+  // Versions 8 and 9 run "Need a hand?" full width under their one card.
+  const wideHelp = setupInVisual || layered
 
   const moreWithOtherPlans = (
     <div data-tour="home-upgrades" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
       <Typography size="base-sm" color="primary-darken2">
         MORE WITH OTHER PLANS
       </Typography>
-      <LockedRow title="Invite colleagues and share templates" description="Work together on documents and templates." onUpgrade={comparePlans} />
+      <LockedRow title="Invite colleagues and share templates" description="Work together on documents and templates." plan="collaborate" onUpgrade={comparePlans} />
       <LockedRow
         title="Fill documents with employee data from CoreConnect"
         description="Names, dates and salaries are filled in automatically."
+        plan="automate"
         onUpgrade={comparePlans}
       />
     </div>
@@ -297,11 +320,35 @@ export default function HomePage() {
     </Typography>
   )
   const video = (
-    <img src={helpVideo} alt="Play the introductory video" style={{ width: setupInVisual ? 384 : '100%', flexShrink: 0, borderRadius: 4, cursor: 'pointer' }} />
+    <img
+      src={helpVideo}
+      alt="Play the introductory video"
+      style={{ width: wideHelp ? 384 : '100%', flexShrink: 0, borderRadius: 4, cursor: 'pointer' }}
+    />
   )
 
-  // "Need a hand?": in the right-hand column, stacked; in version 8, full width, the video beside its resources.
-  const needAHand = setupInVisual ? (
+  // "Need a hand?": in the right-hand column, stacked; in version 8, full width, the video beside its resources;
+  // in versions 9–11, no video: one row, with where to find help on the left and the portal's links on the right.
+  const needAHand = layered ? (
+    <Card tour="home-help" style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Typography size="base-lg" weight="semibold">
+          Need a hand?
+        </Typography>
+        <Typography color="neutral-darken2">
+          Find tutorials and product news on the{' '}
+          <a href="#" onClick={(event) => event.preventDefault()} style={{ color: colorPalette.blue.base }}>
+            HR Dokumente Portal
+          </a>
+          , or reach out to us for support.
+        </Typography>
+      </div>
+      <div style={{ display: 'flex', gap: 24, flexShrink: 0 }}>
+        <ExternalLink flush>Video tutorials</ExternalLink>
+        <ExternalLink flush>Product updates</ExternalLink>
+      </div>
+    </Card>
+  ) : wideHelp ? (
     <Card tour="home-help" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <Typography size="base-lg" weight="semibold">
         Need a hand?
@@ -349,12 +396,20 @@ export default function HomePage() {
       <div style={{ minHeight: '100%', padding: 32, backgroundColor: PAGE_COLOR, display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div>
           <Typography as="h1" size="heading-lg" weight="bold" color="neutral-darken5">
-            Welcome to HR Dokumente, Lea
+            {layered ? 'Welcome to HR Dokumente, Lucy! What would you like to do first?' : 'Welcome to HR Dokumente, Lucy'}
           </Typography>
-          <Typography color="neutral-darken2">Create HR documents quickly, easily and automatically – with the smart HR tool from Haufe.</Typography>
+          <Typography color="neutral-darken2">
+            {layered
+              ? 'Pick a starting point and we’ll guide you step by step. You can change direction at any time.'
+              : 'Create HR documents quickly, easily and automatically – with the smart HR tool from Haufe.'}
+          </Typography>
         </div>
 
-        {setupInVisual ? (
+        {layerRows ? (
+          <LayerRows done={done} onStart={start} onUpgrade={comparePlans} />
+        ) : layered ? (
+          <LayerHome done={done} onStart={start} onUpgrade={comparePlans} />
+        ) : setupInVisual ? (
           <SetupVisual done={done} onStart={start} onUpgrade={comparePlans} />
         ) : homeVisual === 2 ? (
           <div data-tour="home-visual">
@@ -402,7 +457,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {setupInVisual ? (
+        {wideHelp ? (
           needAHand
         ) : (
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
@@ -434,9 +489,12 @@ export default function HomePage() {
 
             <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 24 }}>
               <Card tour="home-plan" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <Typography size="base-lg" weight="semibold">
-                  Your plan: Basic
-                </Typography>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Typography as="span" size="base-lg" weight="semibold">
+                    Your plan
+                  </Typography>
+                  <PlanChip plan="basic" />
+                </span>
                 {['Unlimited documents from 900+ Haufe templates', 'Your own company templates and layout'].map((item) => (
                   <span key={item} style={{ display: 'flex', gap: 12 }}>
                     <Icon type={iconType.CheckOutlined} color="primary-base" size={16} />

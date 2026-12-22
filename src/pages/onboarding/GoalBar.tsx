@@ -1,15 +1,10 @@
+import { useEffect } from 'react'
 import { constants, ProgressIndicator, Typography } from '@goat-ui/goat-ui-core'
+import { guideStore } from './guideStore'
+import { FLOWS, type GoalFlow } from './flows'
+import { useHelpers } from './paths'
 
 const { colorPalette } = constants
-
-/** The steps for each goal that has its own flow: the first document (also from a work aid), a company template, and the layout. */
-const FLOWS = {
-  document: { label: 'Create a document', steps: ['Select template', 'Fill in', 'Save'] },
-  template: { label: 'Create a company template', steps: ['Select template', 'Adapt', 'Save'] },
-  layout: { label: 'Create your company layout', steps: ['Add logo', 'Add footer', 'Save'] },
-  // Arriving from a Personal Office work aid: the template was chosen there.
-  workAid: { label: 'Finish your contract', steps: ['Template chosen', 'Fill in', 'Export'] },
-}
 
 // Sampled from the Figma "onb/GoalBar" strip — a pale primary tint, not one of the named tokens.
 const GOAL_BAR_COLOR = '#EEF2FC'
@@ -20,8 +15,20 @@ const GOAL_BAR_COLOR = '#EEF2FC'
  * the Figma, built the same way) a company template or the company layout. `current` is the step
  * in progress; the number of steps marks every step done.
  */
-export default function GoalBar({ current, flow = 'document' }: { current: number; flow?: keyof typeof FLOWS }) {
+export default function GoalBar({ current, flow = 'document' }: { current: number; flow?: GoalFlow }) {
+  const { floating, stepBar } = useHelpers()
   const { label, steps } = FLOWS[flow]
+
+  // With the floating guide (versions 10 and 11) the guide shows the steps, so the bar just tells it where the user
+  // is. Version 9 has no step bar at all.
+  useEffect(() => {
+    if (floating) guideStore.report(flow, current)
+  }, [floating, flow, current])
+  useEffect(() => {
+    if (floating) return () => guideStore.report(null, 0)
+  }, [floating])
+
+  if (!stepBar) return null
   return (
     <div
       className="onboarding-goal-bar"

@@ -28,7 +28,8 @@ export function DoneTick({ offset = -9 }: { offset?: number }) {
 }
 
 /** A part's small page: its own contribution drawn in its colour once it's done, grey until then. */
-export function MiniPage({ goal, done }: { goal: Goal; done: boolean }) {
+/** `outline` (versions 9–11): no tick when done, just a 1px outline in the goal's colour. */
+export function MiniPage({ goal, done, outline = false }: { goal: Goal; done: boolean; outline?: boolean }) {
   const color = done ? GOAL_COLORS[goal] : MUTED
   let body: ReactNode
   if (goal === 'document') {
@@ -63,13 +64,13 @@ export function MiniPage({ goal, done }: { goal: Goal; done: boolean }) {
         flexDirection: 'column',
         gap: 5,
         backgroundColor: colorPalette.white,
-        border: `1.5px ${done ? 'solid' : 'dashed'} ${done ? GOAL_COLORS[goal] : colorPalette.neutral.lighten1}`,
+        border: `${done && outline ? 1 : 1.5}px ${done ? 'solid' : 'dashed'} ${done ? GOAL_COLORS[goal] : colorPalette.neutral.lighten1}`,
         borderRadius: 2,
         transition: 'border-color 400ms ease',
       }}
     >
       {body}
-      {done && <DoneTick />}
+      {done && !outline && <DoneTick />}
     </div>
   )
 }

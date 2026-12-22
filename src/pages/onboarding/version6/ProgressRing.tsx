@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Chip, chipStyles, constants, Typography } from '@goat-ui/goat-ui-core'
+import { constants, Typography } from '@goat-ui/goat-ui-core'
+import PlanChip from '../PlanChip'
 import { GOAL_COLORS, GOAL_COPY } from '../goals'
 import { GoalRow, SectionDot } from '../SetupChecklist'
 import { doneCount, GOALS, type Goal } from '../store'
@@ -50,7 +51,7 @@ export default function ProgressRing({ done, onStart, children }: ProgressRingPr
         <Typography as="span" size="base-lg" weight="semibold">
           Set up HR Dokumente
         </Typography>
-        <Chip label="BASIC PLAN" chipStyle={chipStyles.ACCENT_NEUTRAL} />
+        <PlanChip plan="basic" />
       </div>
 
       <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>

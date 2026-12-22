@@ -56,7 +56,7 @@ export const onboardingStore = {
       name,
       source: 'my-company',
       folder: base.folder,
-      author: 'Lea',
+      author: 'Lucy',
       updated: formatDate(new Date()),
       archiveCategory: base.archiveCategory,
     }

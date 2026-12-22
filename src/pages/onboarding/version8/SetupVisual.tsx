@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ButtonSecondary, Chip, chipStyles, constants, Icon, iconType, Typography } from '@goat-ui/goat-ui-core'
 import { GOAL_COLORS } from '../goals'
+import PlanChip from '../PlanChip'
+import { UPGRADES, type Plan } from '../plans'
 import { GOALS, type Goal } from '../store'
 import { CompanyDocument, MiniPage } from '../version2/parts'
 import { DOC_HEIGHT, PARTS, RESULT_TINT } from '../version2/partsData'
@@ -13,11 +15,6 @@ const ROW_HEIGHT = 112
 const ROW_GAP = 12
 const ROWS_HEIGHT = 3 * ROW_HEIGHT + 2 * ROW_GAP
 const DOC_TOP = (ROWS_HEIGHT - DOC_HEIGHT) / 2
-
-const UPGRADES = [
-  { title: 'Invite colleagues and share templates', description: 'Work together on documents and templates.' },
-  { title: 'Fill documents with employee data from CoreConnect', description: 'Names, dates and salaries are filled in automatically.' },
-]
 
 /** A setup step as a card: its status, its page, what it adds and how long it takes, and its button (or DONE). */
 function StepCard({
@@ -76,7 +73,21 @@ function StepCard({
   )
 }
 
-function LockedRow({ title, description, onUpgrade }: { title: string; description: string; onUpgrade: () => void }) {
+/** A feature from another plan: its plan's chip, what it does, and Upgrade. */
+export function LockedRow({
+  title,
+  description,
+  plan,
+  onUpgrade,
+  chipAbove = false,
+}: {
+  title: string
+  description: string
+  plan: Plan
+  onUpgrade: () => void
+  /** Version 9: the plan chip on its own line above the text, instead of beside the title. */
+  chipAbove?: boolean
+}) {
   return (
     <div
       style={{
@@ -92,8 +103,14 @@ function LockedRow({ title, description, onUpgrade }: { title: string; descripti
       }}
     >
       <Icon type={iconType.LockOutlined} color="neutral-darken2" size={24} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Typography color="neutral-darken3">{title}</Typography>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: chipAbove ? 4 : 0 }}>
+        {chipAbove && <PlanChip plan={plan} />}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Typography as="span" color="neutral-darken3">
+            {title}
+          </Typography>
+          {!chipAbove && <PlanChip plan={plan} />}
+        </span>
         <Typography color="neutral-darken2">{description}</Typography>
       </div>
       <ButtonSecondary leftIcon={iconType.CrownOutlined} onClick={onUpgrade}>
@@ -189,7 +206,7 @@ export default function SetupVisual({ done, onStart, onUpgrade }: SetupVisualPro
         </Typography>
         <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
           {UPGRADES.map((upgrade) => (
-            <LockedRow key={upgrade.title} title={upgrade.title} description={upgrade.description} onUpgrade={onUpgrade} />
+            <LockedRow key={upgrade.title} title={upgrade.title} description={upgrade.description} plan={upgrade.plan} onUpgrade={onUpgrade} />
           ))}
         </div>
       </div>

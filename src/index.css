@@ -170,6 +170,14 @@ body.onboarding-tour .goat-tour-content {
   width: 450px !important;
 }
 
+/* Onboarding tours: the mask cuts out the step's element plus 6px with
+   near-square corners, which looked rough around the rounded cards, inputs
+   and buttons it points at. Rounded to the cards' radius plus that 6px. */
+body.onboarding-tour .goat-tour-mask mask rect.goat-tour-placeholder-animated {
+  rx: 10px;
+  ry: 10px;
+}
+
 /* Onboarding Version 2's home visual: a finished part's line flows into the
    company document (ValueVisual). */
 @keyframes onboarding-flow {
@@ -202,4 +210,12 @@ body.onboarding-tour .goat-tour-content {
 .onboarding-goal-bar .goat-steps-item-title::after {
   top: 50%;
   transform: translateY(-50%);
+}
+
+/* The onboarding floating guide (versions 10 and 11): GOAT-UI clamps a step's description to two lines; the Figma
+   panel tells the step in progress in full. */
+.onboarding-guide .goat-steps-item-description p {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }

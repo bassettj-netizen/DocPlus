@@ -22,7 +22,8 @@ import DocumentPreview from '../archiving/shared/DocumentPreview'
 import GoalBar from './GoalBar'
 import HrdLayout from './HrdLayout'
 import OnboardingTour, { type OnboardingTourStep } from './OnboardingTour'
-import { useBasePath } from './paths'
+import { useGuideTour } from './guideStore'
+import { useBasePath, useHelpers } from './paths'
 import { onboardingStore, useOnboarding } from './store'
 import { findTemplate } from './templates'
 
@@ -196,10 +197,11 @@ export default function TemplateEditorPage() {
 
   const [tourOpen, setTourOpen] = useState(false)
   const [tourStep, setTourStep] = useState(0)
+  const { tours, autoTours } = useHelpers()
 
   // The first-visit tour, once the page has laid out so its targets are there.
   useEffect(() => {
-    if (seenTours.templateEditor) return
+    if (!autoTours || seenTours.templateEditor) return
     const timer = window.setTimeout(() => setTourOpen(true), 400)
     return () => window.clearTimeout(timer)
     // Only on arrival: finishing the tour marks it seen, which mustn't restart it.
@@ -223,6 +225,7 @@ export default function TemplateEditorPage() {
     setTourStep(0)
     setTourOpen(true)
   }
+  useGuideTour(tours ? replayTour : undefined)
 
   const addBlock = () => {
     const number = addedCount + 1
@@ -319,7 +322,7 @@ export default function TemplateEditorPage() {
   )
 
   return (
-    <HrdLayout active="admin" onTours={replayTour}>
+    <HrdLayout active="admin" onTours={tours ? replayTour : undefined}>
       {/* overflow: clip, here and below, so the tour's scrolling to its targets can't shift the page (see OnboardingTour). */}
       <div style={{ display: 'flex', flexDirection: 'column', height: `calc(100vh - ${HEADER_HEIGHT}px)`, overflow: 'clip', backgroundColor: colorPalette.white }}>
         <GoalBar current={1} flow="template" />
